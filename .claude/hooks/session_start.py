@@ -26,14 +26,19 @@ INSTALL_TIMEOUT_S = 540
 def repo_root(data: dict) -> Path | None:
     start = data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or "."
     result = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"], cwd=start, capture_output=True, text=True
+        ["git", "rev-parse", "--show-toplevel"],
+        cwd=start,
+        capture_output=True,
+        text=True,
     )
     return Path(result.stdout.strip()) if result.returncode == 0 else None
 
 
 def is_main_checkout(root: Path) -> bool:
     def rev_parse(flag: str) -> str:
-        out = subprocess.run(["git", "rev-parse", flag], cwd=root, capture_output=True, text=True)
+        out = subprocess.run(
+            ["git", "rev-parse", flag], cwd=root, capture_output=True, text=True
+        )
         return str((root / out.stdout.strip()).resolve())
 
     return rev_parse("--git-dir") == rev_parse("--git-common-dir")
@@ -42,7 +47,13 @@ def is_main_checkout(root: Path) -> bool:
 def has_target(makefile: Path, target: str) -> bool:
     if not makefile.is_file():
         return False
-    return bool(re.search(rf"^{re.escape(target)}\s*:", makefile.read_text(errors="ignore"), re.M))
+    return bool(
+        re.search(
+            rf"^{re.escape(target)}\s*:",
+            makefile.read_text(errors="ignore"),
+            re.MULTILINE,
+        )
+    )
 
 
 def deps_missing(root: Path) -> bool:
@@ -68,7 +79,10 @@ def main() -> int:
             try:
                 out = subprocess.run(
                     [sys.executable, str(tidy), "--quiet"],
-                    cwd=root, capture_output=True, text=True, timeout=90,
+                    cwd=root,
+                    capture_output=True,
+                    text=True,
+                    timeout=90,
                 )
                 for line in out.stdout.strip().splitlines():
                     print(f"Tidy: {line}")
@@ -78,16 +92,24 @@ def main() -> int:
     if deps_missing(root) and has_target(root / "Makefile", "install"):
         try:
             result = subprocess.run(
-                ["make", "install"], cwd=root, capture_output=True, text=True,
+                ["make", "install"],
+                cwd=root,
+                capture_output=True,
+                text=True,
                 timeout=INSTALL_TIMEOUT_S,
             )
             if result.returncode == 0:
                 print("Installed dependencies with `make install`.")
             else:
                 tail = (result.stdout + result.stderr).strip().splitlines()[-5:]
-                print("`make install` failed; run it yourself to see why. Last lines:\n" + "\n".join(tail))
+                print(
+                    "`make install` failed; run it yourself to see why. Last lines:\n"
+                    + "\n".join(tail)
+                )
         except subprocess.TimeoutExpired:
-            print("`make install` took over 9 minutes and was stopped; run it yourself.")
+            print(
+                "`make install` took over 9 minutes and was stopped; run it yourself."
+            )
 
     return 0
 

@@ -34,7 +34,10 @@ def main() -> int:
     # The session's own folder first, so a `claude -w` worktree checks itself, not the main checkout.
     project = Path(data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or ".")
     top = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"], cwd=project, capture_output=True, text=True
+        ["git", "rev-parse", "--show-toplevel"],
+        cwd=project,
+        capture_output=True,
+        text=True,
     )
     if top.returncode == 0:
         project = Path(top.stdout.strip())
@@ -50,7 +53,11 @@ def main() -> int:
 
     try:
         result = subprocess.run(
-            ["make", TARGET], cwd=project, capture_output=True, text=True, timeout=TIMEOUT_S
+            ["make", TARGET],
+            cwd=project,
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT_S,
         )
     except subprocess.TimeoutExpired:
         return 0

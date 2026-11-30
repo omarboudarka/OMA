@@ -21,8 +21,18 @@ import sys
 from pathlib import Path
 
 PRETTIER_SUFFIXES = {
-    ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
-    ".json", ".css", ".md", ".mdx", ".yaml", ".yml",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".jsx",
+    ".mjs",
+    ".cjs",
+    ".json",
+    ".css",
+    ".md",
+    ".mdx",
+    ".yaml",
+    ".yml",
 }
 
 
@@ -48,22 +58,31 @@ def main() -> int:
 
     # The checkout that holds the file, so a `claude -w` worktree uses its own tools.
     top = subprocess.run(
-        ["git", "-C", str(path.parent), "rev-parse", "--show-toplevel"], capture_output=True, text=True
+        ["git", "-C", str(path.parent), "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
     )
-    project = Path(top.stdout.strip()) if top.returncode == 0 else Path(
-        os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or "."
+    project = (
+        Path(top.stdout.strip())
+        if top.returncode == 0
+        else Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".")
     )
 
     if path.suffix == ".py":
         core = project / "services" / "core"
         if shutil.which("uv") and (core / ".venv").is_dir():
-            run(["uv", "run", "--no-sync", "ruff", "format", "--quiet", str(path)], core)
+            run(
+                ["uv", "run", "--no-sync", "ruff", "format", "--quiet", str(path)], core
+            )
         elif shutil.which("ruff"):
             run(["ruff", "format", "--quiet", str(path)], project)
     elif path.suffix in PRETTIER_SUFFIXES:
         prettier = project / "apps" / "web" / "node_modules" / ".bin" / "prettier"
         if prettier.exists():
-            run([str(prettier), "--write", "--log-level", "silent", str(path)], project / "apps" / "web")
+            run(
+                [str(prettier), "--write", "--log-level", "silent", str(path)],
+                project / "apps" / "web",
+            )
 
     return 0
 

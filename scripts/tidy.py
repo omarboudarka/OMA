@@ -39,9 +39,23 @@ def merged_pr_head(branch: str, cwd: Path) -> str | None:
     if not shutil.which("gh"):
         return None
     result = subprocess.run(
-        ["gh", "pr", "list", "--head", branch, "--state", "merged",
-         "--json", "headRefOid", "--limit", "1"],
-        cwd=cwd, capture_output=True, text=True, timeout=30,
+        [
+            "gh",
+            "pr",
+            "list",
+            "--head",
+            branch,
+            "--state",
+            "merged",
+            "--json",
+            "headRefOid",
+            "--limit",
+            "1",
+        ],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        timeout=30,
     )
     if result.returncode != 0:
         return None
@@ -86,7 +100,11 @@ def tidy(dry_run: bool, quiet: bool) -> list[str]:
     current = Path(top.stdout.strip()).resolve()
 
     if git("fetch", "--quiet", "--prune", "origin", cwd=current).returncode != 0:
-        return [] if quiet else ["Couldn't reach GitHub (git fetch failed); removed nothing."]
+        return (
+            []
+            if quiet
+            else ["Couldn't reach GitHub (git fetch failed); removed nothing."]
+        )
 
     actions: list[str] = []
     kept: list[str] = []
@@ -104,11 +122,15 @@ def tidy(dry_run: bool, quiet: bool) -> list[str]:
             in_use.add(branch)
             continue
         if not is_clean(path):
-            kept.append(f"kept worktree {path}: PR merged but it has uncommitted changes")
+            kept.append(
+                f"kept worktree {path}: PR merged but it has uncommitted changes"
+            )
             in_use.add(branch)
             continue
         if tip(branch, current) != head:
-            kept.append(f"kept worktree {path}: {branch} has commits that aren't in its merged PR")
+            kept.append(
+                f"kept worktree {path}: {branch} has commits that aren't in its merged PR"
+            )
             in_use.add(branch)
             continue
         actions.append(f"removed worktree {path} ({branch}, PR merged)")
@@ -118,12 +140,16 @@ def tidy(dry_run: bool, quiet: bool) -> list[str]:
     if trees and trees[0].get("branch"):
         in_use.add(trees[0]["branch"])
 
-    branches = git("for-each-ref", "--format=%(refname:short)", "refs/heads", cwd=current).stdout.split()
+    branches = git(
+        "for-each-ref", "--format=%(refname:short)", "refs/heads", cwd=current
+    ).stdout.split()
     for branch in branches:
         if branch in PROTECTED or branch in in_use:
             continue
         if branch.startswith("worktree-"):
-            extra = git("rev-list", "--count", f"origin/main..{branch}", cwd=current).stdout.strip()
+            extra = git(
+                "rev-list", "--count", f"origin/main..{branch}", cwd=current
+            ).stdout.strip()
             if extra == "0":
                 actions.append(f"deleted branch {branch} (empty, left by claude -w)")
                 if not dry_run:
@@ -133,7 +159,9 @@ def tidy(dry_run: bool, quiet: bool) -> list[str]:
         if head is None:
             continue
         if tip(branch, current) != head:
-            kept.append(f"kept branch {branch}: has commits that aren't in its merged PR")
+            kept.append(
+                f"kept branch {branch}: has commits that aren't in its merged PR"
+            )
             continue
         actions.append(f"deleted branch {branch} (PR merged)")
         if not dry_run:
@@ -143,7 +171,9 @@ def tidy(dry_run: bool, quiet: bool) -> list[str]:
         git("worktree", "prune", cwd=current)
 
     lines = [("would have " + a) if dry_run else a for a in actions]
-    if quiet:  # session start: report changes only, not the same "kept" notes every time
+    if (
+        quiet
+    ):  # session start: report changes only, not the same "kept" notes every time
         return lines
     lines += kept
     return lines or ["Nothing to tidy."]
@@ -151,8 +181,14 @@ def tidy(dry_run: bool, quiet: bool) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--dry-run", action="store_true", help="list what would change, change nothing")
-    parser.add_argument("--quiet", action="store_true", help="print only what changed (used at session start)")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="list what would change, change nothing"
+    )
+    parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="print only what changed (used at session start)",
+    )
     args = parser.parse_args()
     for line in tidy(args.dry_run, args.quiet):
         print(line)
