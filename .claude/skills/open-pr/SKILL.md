@@ -13,8 +13,12 @@ Open a pull request for the current branch.
    - course material (lecture notes, exercise sheets, solutions)
    - large generated files or local caches
 4. **Commit what's left** with a typed message: `type: summary (OMA-<n>)`, where type is `feat`, `fix`, `eval`, `chore`, `docs` or `refactor`.
-5. **Push the branch:** `git push -u origin HEAD`.
-6. **Open the PR** with `gh pr create --base main`, titled `type: summary (OMA-<n>)`. Fill the body from `.github/pull_request_template.md`. Its first line is:
+5. **Get a fresh review.** Hand the branch to the `reviewer` agent with the issue ID and its acceptance criteria. Then:
+   - Fix every blocker and should-fix, run `make check` again, commit, and ask the reviewer once more.
+   - If a finding is wrong, don't fix it; explain why in the PR body.
+   - Keep the nits for the PR body.
+6. **Push the branch:** `git push -u origin HEAD`.
+7. **Open the PR** with `gh pr create --base main`, titled `type: summary (OMA-<n>)`. Fill the body from `.github/pull_request_template.md`, including the reviewer's verdict and any nits left. Its first line is:
    - `Closes OMA-<n>` when every acceptance criterion is met
    - `Part of OMA-<n>` when work is left; then list what's left under "Risks"
-7. **Update Linear.** Tick the acceptance criteria this PR meets in the issue description. Then give me the PR link.
+8. **Update Linear.** Tick the acceptance criteria this PR meets in the issue description. Then give me the PR link.

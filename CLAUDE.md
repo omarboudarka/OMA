@@ -40,6 +40,12 @@ The Linear issue is the spec for the task in hand: acceptance criteria, plus an 
 - One concern per PR, ideally under about 400 changed lines, not counting generated files and fixtures.
 - `main` changes only through pull requests. Never push to `main` and never force-push.
 
+## Agents (`.claude/agents/`)
+
+- `Explore` (Haiku, read-only): use it for every codebase search instead of reading many files in the main session. It replaces the built-in Explore, which would run on the main session's model.
+- `reviewer` (Opus, read-only): `/open-pr` sends every change to it before pushing. Give it the issue ID and the acceptance criteria.
+- Subagents can't start their own subagents (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1`), which keeps token use predictable.
+
 ## Rules
 
 - The domain never imports adapters (import-linter enforces it in CI). A new vendor goes behind a port, with a fake and the port's conformance tests.
