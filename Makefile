@@ -7,8 +7,15 @@ CORE := cd services/core &&
 WEB := pnpm --dir apps/web
 COMPOSE := docker compose -f infra/compose.yaml
 
-.PHONY: help install dev dev-down check check-fast test-int eval \
+.PHONY: help install dev dev-down check check-fast test-int eval ticket tidy \
 	core-lint core-unit core-types web-lint web-types web-format
+
+ticket: ## Start ticket OMA-N in its own worktree with Claude Code: make ticket N=10
+	@test -n "$(N)" || { echo "usage: make ticket N=<number>"; exit 2; }
+	claude -w oma-$(N) "/start-issue OMA-$(N)"
+
+tidy: ## Remove worktrees and branches whose PR is merged (preview: make tidy DRY=1)
+	@python3 scripts/tidy.py $(if $(DRY),--dry-run,)
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'

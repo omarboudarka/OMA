@@ -12,7 +12,7 @@ Start work on Linear issue $ARGUMENTS.
 3. **Check the working tree.** Run `git status`. If there are uncommitted changes, stop and ask what to do with them.
 4. **Branch from the latest main on GitHub.** Run `git fetch origin main`. Then:
    - If the current branch already is the issue's `gitBranchName` (the worktree was created on it), stay on it.
-   - Otherwise run `git switch --no-track -c <gitBranchName> origin/main` with the issue's exact `gitBranchName`, so Linear links the branch.
+   - Otherwise run `git switch --no-track -c <gitBranchName> origin/main` with the issue's exact `gitBranchName`, so Linear links the branch. This includes a `claude -w` worktree, which starts on a placeholder branch called `worktree-<name>`; `make tidy` deletes the placeholder later.
    - If that branch already exists elsewhere, stop and ask before reusing it.
 
    Never run `git switch main`. Sessions run in separate git worktrees, `main` is usually open in the main `OMA/` folder, and Git refuses to open one branch in two worktrees.
