@@ -1,0 +1,19 @@
+"""Telemetry: events and timed spans.
+
+Synchronous on purpose: recording is fire-and-forget, tracing APIs such as OpenTelemetry are
+synchronous, and an `await` on every log line would add nothing. Adapters must never raise
+from telemetry calls, and spans must let the caller's exceptions through unchanged.
+"""
+
+from contextlib import AbstractContextManager
+from typing import Protocol
+
+type AttributeValue = str | int | float | bool
+
+
+class Telemetry(Protocol):
+    def event(self, name: str, **attributes: AttributeValue) -> None: ...
+
+    def span(self, name: str, **attributes: AttributeValue) -> AbstractContextManager[None]:
+        """Time the `with` block under `name`, marking it failed if the block raises."""
+        ...
