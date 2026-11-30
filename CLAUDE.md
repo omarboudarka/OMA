@@ -8,7 +8,16 @@ Phase 0. The monorepo skeleton (OMA-9) exists and every `make` target below runs
 
 ## Where the spec lives
 
-The Linear issue is the spec for the task in hand: acceptance criteria, plus an "Agent notes" section with pointers. Read the whole issue and its comments before planning. Longer design notes go in `docs/` (architecture, `adr/`, `features/OMA-<n>-<slug>.md`).
+The Linear issue is the spec for the task in hand: acceptance criteria, plus an "Agent notes" section with pointers. Read the whole issue and its comments before planning.
+
+The design docs are Linear documents on the Omarstudy team, not files in the repo. Read the one an issue points to with the Linear MCP (`get_document`; `list_documents` finds one by title):
+
+- "Spec v0.1 (Pilot: Analysis I)" (`b9328465a3ab`): product, scope, learner model, evaluation plan
+- "Architecture and ecosystem" (`f773ee53dcc7`): ports and adapters, environments, flags, repo layout
+- "AI layer and agents" (`393cd936c17c`): tutor, subagents, model routing
+- "Build playbook" (`fc9e2aa909a3`): tests, evals, CI/CD, Docker, queue, security
+
+When they disagree, this file wins, then Architecture and ecosystem, then the others. `docs/` holds what sits next to the code: `adr/`, `features/OMA-<n>-<slug>.md` and `runbooks/`.
 
 ## Layout (target)
 
