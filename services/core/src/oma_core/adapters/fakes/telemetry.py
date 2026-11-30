@@ -19,11 +19,11 @@ class FakeTelemetry:
         self.events: list[tuple[str, dict[str, AttributeValue]]] = []
         self.spans: list[RecordedSpan] = []
 
-    def event(self, name: str, **attributes: AttributeValue) -> None:
+    def event(self, name: str, /, **attributes: AttributeValue) -> None:
         self.events.append((name, attributes))
 
     @contextmanager
-    def span(self, name: str, **attributes: AttributeValue) -> Iterator[None]:
+    def span(self, name: str, /, **attributes: AttributeValue) -> Iterator[None]:
         try:
             yield
         except BaseException:

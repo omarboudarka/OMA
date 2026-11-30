@@ -16,8 +16,9 @@ type AttributeValue = str | int | float | bool
 
 
 class Telemetry(Protocol):
-    def event(self, name: str, **attributes: AttributeValue) -> None: ...
+    # `name` is positional-only so that an attribute may also be called `name`.
+    def event(self, name: str, /, **attributes: AttributeValue) -> None: ...
 
-    def span(self, name: str, **attributes: AttributeValue) -> AbstractContextManager[None]:
+    def span(self, name: str, /, **attributes: AttributeValue) -> AbstractContextManager[None]:
         """Time the `with` block under `name`, marking it failed if the block raises."""
         ...

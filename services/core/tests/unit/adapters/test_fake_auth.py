@@ -24,6 +24,10 @@ class TestFakeAuthenticator(AuthenticatorContract):
         fake.expire(token)
         return token
 
+    @pytest.fixture
+    def forged_token(self, fake: FakeAuthenticator) -> str:
+        return fake.forge(USER_ID)
+
 
 async def test_the_principal_carries_the_email_given_at_issue() -> None:
     fake = FakeAuthenticator()

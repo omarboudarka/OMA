@@ -10,9 +10,13 @@ class FakeAuthenticator:
         self._tokens: dict[str, Principal] = {}
 
     def issue(self, user_id: str, *, email: str | None = None) -> str:
-        token = f"fake-{token_hex(8)}"
+        token = self.forge(user_id)
         self._tokens[token] = Principal(user_id=user_id, email=email)
         return token
+
+    def forge(self, user_id: str) -> str:
+        """A token shaped like an issued one, which this authenticator never issued."""
+        return f"fake-{user_id}-{token_hex(8)}"
 
     def expire(self, token: str) -> None:
         self._tokens.pop(token, None)

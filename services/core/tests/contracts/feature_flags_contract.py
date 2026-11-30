@@ -2,6 +2,8 @@
 
 Subclass and provide the `flags` fixture, configured so that `ON_FLAG` is on for everyone,
 `OFF_FLAG` is off for everyone, and `TARGETED_FLAG` is on only for `TARGET_SUBJECT`.
+The suite only reads, so fixed names are safe on a shared backend as long as the setup is
+idempotent (upsert the three flags).
 """
 
 import pytest

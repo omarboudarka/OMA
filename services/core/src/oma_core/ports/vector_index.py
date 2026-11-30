@@ -30,7 +30,10 @@ class VectorIndex(Protocol):
     def dimension(self) -> int: ...
 
     async def upsert(self, items: Sequence[VectorItem]) -> None:
-        """Insert items, replacing any with the same ID. Raises `DimensionMismatch`."""
+        """Insert items, replacing any with the same ID. Raises `DimensionMismatch`.
+
+        If one batch repeats an ID, the last item wins: adapters dedupe before writing.
+        """
         ...
 
     async def query(
@@ -42,7 +45,10 @@ class VectorIndex(Protocol):
     ) -> list[VectorHit]:
         """Return up to `k` items, closest first, whose metadata equals every pair in `where`.
 
-        Raises `DimensionMismatch`.
+        `where` matches like JSONB containment: the key must exist and the value must have
+        the same JSON type. Results are the exact top `k` after filtering, so an approximate
+        index must not drop matches (for pgvector HNSW: iterative scans or an exact scan).
+        Raises `ValueError` if `k < 1`, and `DimensionMismatch`.
         """
         ...
 

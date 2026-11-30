@@ -30,12 +30,14 @@ class FakeVectorIndex:
         k: int,
         where: Mapping[str, JsonValue] | None = None,
     ) -> list[VectorHit]:
+        if k < 1:
+            raise ValueError(f"k must be at least 1, got {k}")
         self._check(vector)
         conditions = dict(where or {})
         hits = [
             VectorHit(id=item.id, score=_cosine(vector, item.vector), metadata=item.metadata)
             for item in self._items.values()
-            if all(item.metadata.get(key) == value for key, value in conditions.items())
+            if all(_matches(item.metadata, key, value) for key, value in conditions.items())
         ]
         hits.sort(key=lambda hit: hit.score, reverse=True)
         return hits[:k]
@@ -47,6 +49,11 @@ class FakeVectorIndex:
     def _check(self, vector: Sequence[float]) -> None:
         if len(vector) != self._dimension:
             raise DimensionMismatch(f"expected {self._dimension} values, got {len(vector)}")
+
+
+def _matches(metadata: Mapping[str, JsonValue], key: str, value: JsonValue) -> bool:
+    """Like JSONB containment: the key exists and holds the same JSON type and value."""
+    return key in metadata and type(metadata[key]) is type(value) and metadata[key] == value
 
 
 def _cosine(a: Sequence[float], b: Sequence[float]) -> float:

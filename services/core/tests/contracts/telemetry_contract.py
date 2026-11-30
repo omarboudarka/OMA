@@ -22,6 +22,11 @@ class TelemetryContract:
     def test_events_accept_every_attribute_type(self, telemetry: Telemetry) -> None:
         telemetry.event("contract.event", text="a", count=1, ratio=0.5, flag=True)
 
+    def test_an_attribute_may_be_called_name(self, telemetry: Telemetry) -> None:
+        telemetry.event("contract.concept-added", name="limit")
+        with telemetry.span("contract.parse", name="week-1.pdf"):
+            pass
+
     def test_spans_nest(self, telemetry: Telemetry) -> None:
         with telemetry.span("contract.outer", stage="parse"), telemetry.span("contract.inner"):
             telemetry.event("contract.inside")

@@ -1,7 +1,10 @@
 """Behaviour every Authenticator adapter must have.
 
-Subclass and provide the `auth` fixture, plus `valid_token` (a token for `USER_ID`) and
-`expired_token` (a token for the same user that has expired).
+Subclass and provide the `auth` fixture, plus three tokens for `USER_ID`:
+- `valid_token`: a token the adapter must accept
+- `expired_token`: correctly signed, but expired
+- `forged_token`: well formed and unexpired, but not signed by the trusted issuer (for a
+  JWT adapter: signed with another key, or with a tampered payload)
 """
 
 import pytest
@@ -24,6 +27,10 @@ class AuthenticatorContract:
     def expired_token(self) -> str:
         raise NotImplementedError("subclasses provide an expired token for USER_ID")
 
+    @pytest.fixture
+    def forged_token(self) -> str:
+        raise NotImplementedError("subclasses provide a well-formed, wrongly signed token")
+
     async def test_a_valid_token_identifies_the_user(
         self, auth: Authenticator, valid_token: str
     ) -> None:
@@ -36,6 +43,10 @@ class AuthenticatorContract:
     ) -> None:
         with pytest.raises(Unauthenticated):
             await auth.authenticate(expired_token)
+
+    async def test_a_forged_token_is_rejected(self, auth: Authenticator, forged_token: str) -> None:
+        with pytest.raises(Unauthenticated):
+            await auth.authenticate(forged_token)
 
     @pytest.mark.parametrize("token", ["", "not-a-token", "a.b.c"])
     async def test_a_malformed_token_is_rejected(self, auth: Authenticator, token: str) -> None:
