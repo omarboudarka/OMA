@@ -249,6 +249,8 @@ supabase/.temp/
 
 # Claude Code: personal settings stay local (the shared .claude/settings.json is committed)
 .claude/settings.local.json
+# Worktrees created by `claude -w` / `make ticket` live inside the repo
+.claude/worktrees/
 
 # Course material never enters the repo (see README)
 course-material/

@@ -32,7 +32,7 @@ The Linear issue is the spec for the task in hand: acceptance criteria, plus an 
 ## Workflow
 
 - Start from a Linear issue (team `OMA`) with `/start-issue OMA-<n>`. The branch name is the issue's `gitBranchName`.
-- Parallel sessions each run in their own git worktree, created with `git worktree add --no-track -b <gitBranchName> ../oma-<n> origin/main`, then `make install` inside it. Never `git switch main` inside a worktree; branch from `origin/main` instead. Only one worktree can run `make dev` at a time (ports 8000 and 3000).
+- Parallel sessions each run in their own git worktree. Start one with `make ticket N=<n>` from the main folder: it runs `claude -w oma-<n> "/start-issue OMA-<n>"`, which creates `.claude/worktrees/oma-<n>/`. The SessionStart hook installs dependencies in a new checkout, and in the main folder it removes worktrees and branches whose PR is merged (`make tidy` does the same by hand). Never `git switch main` inside a worktree; branch from `origin/main` instead. Only one worktree can run `make dev` at a time (ports 8000 and 3000).
 - Plan before editing anything that touches more than one file, and wait for the user to approve the plan.
 - Write the failing test first, then the code, then run `make check` and show the output.
 - Finish with `/open-pr`. PR title: `type: summary (OMA-<n>)` with type `feat`, `fix`, `eval`, `chore`, `docs` or `refactor`.

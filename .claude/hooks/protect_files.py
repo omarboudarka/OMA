@@ -41,7 +41,10 @@ def main() -> int:
         )
         return 2
 
-    project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".").resolve()
+    # The checkout that holds the file: the main folder or a `claude -w` worktree.
+    project = checkout_root(path) or Path(
+        os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or "."
+    ).resolve()
     try:
         rel = path.resolve().relative_to(project)
     except ValueError:
@@ -56,6 +59,17 @@ def main() -> int:
         return 2
 
     return 0
+
+
+def checkout_root(path: Path) -> Path | None:
+    """Top folder of the git checkout containing `path` (which may not exist yet)."""
+    folder = path.parent
+    while not folder.is_dir() and folder != folder.parent:
+        folder = folder.parent
+    result = subprocess.run(
+        ["git", "-C", str(folder), "rev-parse", "--show-toplevel"], capture_output=True, text=True
+    )
+    return Path(result.stdout.strip()).resolve() if result.returncode == 0 else None
 
 
 def on_main(project: Path, rel: Path) -> bool:

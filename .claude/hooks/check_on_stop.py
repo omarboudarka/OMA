@@ -31,7 +31,13 @@ def main() -> int:
     if data.get("stop_hook_active"):
         return 0
 
-    project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".")
+    # The session's own folder first, so a `claude -w` worktree checks itself, not the main checkout.
+    project = Path(data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or ".")
+    top = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"], cwd=project, capture_output=True, text=True
+    )
+    if top.returncode == 0:
+        project = Path(top.stdout.strip())
 
     status = subprocess.run(
         ["git", "status", "--porcelain"], cwd=project, capture_output=True, text=True

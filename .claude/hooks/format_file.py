@@ -46,7 +46,13 @@ def main() -> int:
     if not path.is_file():
         return 0
 
-    project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".")
+    # The checkout that holds the file, so a `claude -w` worktree uses its own tools.
+    top = subprocess.run(
+        ["git", "-C", str(path.parent), "rev-parse", "--show-toplevel"], capture_output=True, text=True
+    )
+    project = Path(top.stdout.strip()) if top.returncode == 0 else Path(
+        os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or "."
+    )
 
     if path.suffix == ".py":
         core = project / "services" / "core"
