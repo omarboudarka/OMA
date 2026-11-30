@@ -15,7 +15,8 @@ class Page(BaseModel):
     number: int
     """1-based, in document order."""
     text: str
-    """Page text. Math stays LaTeX exactly as the source wrote it."""
+    """Page text. Math is LaTeX: kept as written when the source is LaTeX or Markdown,
+    and converted to LaTeX when the source is a PDF or a scan."""
 
 
 class ParsedDocument(BaseModel):

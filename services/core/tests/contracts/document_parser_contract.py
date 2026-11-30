@@ -1,14 +1,25 @@
 """Behaviour every DocumentParser adapter must have.
 
 Subclass and provide the `parser` fixture, plus a `sample` fixture: a two-page document in a
-format the adapter supports whose second page contains `LATEX`, written exactly as here.
+format the adapter supports whose second page contains the formula in `LATEX`
+(the integral of x^2 from 0 to 1 equals 1/3). A parser that reads LaTeX source must keep it
+as written; one that reads PDFs emits its own LaTeX, so the check ignores spacing and braces.
 """
+
+import re
 
 import pytest
 
 from oma_core.ports.document_parser import DocumentParser, UnsupportedMediaType
 
 LATEX = r"\int_0^1 x^2 \, dx = \frac{1}{3}"
+
+_LATEX_NOISE = re.compile(r"\s|[{}]|\\[,;:!]")
+
+
+def normalise_latex(text: str) -> str:
+    """Drop whitespace, braces and LaTeX spacing commands, which vary between parsers."""
+    return _LATEX_NOISE.sub("", text)
 
 
 class DocumentParserContract:
@@ -30,14 +41,14 @@ class DocumentParserContract:
         assert [page.number for page in parsed.pages] == [1, 2]
         assert parsed.media_type == media_type
 
-    async def test_latex_survives_parsing_verbatim(
+    async def test_math_comes_out_as_latex(
         self, parser: DocumentParser, sample: tuple[bytes, str]
     ) -> None:
         content, media_type = sample
 
         parsed = await parser.parse(content, media_type)
 
-        assert LATEX in parsed.pages[1].text
+        assert normalise_latex(LATEX) in normalise_latex(parsed.pages[1].text)
 
     async def test_sample_media_type_is_declared_supported(
         self, parser: DocumentParser, sample: tuple[bytes, str]

@@ -2,7 +2,13 @@ import pytest
 
 from oma_core.adapters.fakes.llm import FakeLLM
 from oma_core.ports.llm import LLM, Message
-from tests.contracts.llm_contract import EXTRACT_TASK, PROMPT, SMOKE_TASK, LLMContract
+from tests.contracts.llm_contract import (
+    BAD_EXTRACT_TASK,
+    EXTRACT_TASK,
+    PROMPT,
+    SMOKE_TASK,
+    LLMContract,
+)
 
 
 class TestFakeLLM(LLMContract):
@@ -11,6 +17,7 @@ class TestFakeLLM(LLMContract):
         fake = FakeLLM()
         fake.script(SMOKE_TASK, "A sequence converges to L if ...")
         fake.script(EXTRACT_TASK, '{"term": "limit", "statement": "for every eps > 0 ..."}')
+        fake.script(BAD_EXTRACT_TASK, "Sure! Here is the definition you asked for.")
         return fake
 
 

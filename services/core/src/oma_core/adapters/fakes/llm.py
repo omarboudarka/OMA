@@ -1,8 +1,14 @@
 from collections.abc import Sequence
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
-from oma_core.ports.llm import Completion, Message, UnknownTask
+from oma_core.ports.llm import (
+    Completion,
+    EmptyConversation,
+    ExtractionFailed,
+    Message,
+    UnknownTask,
+)
 
 FAKE_MODEL = "fake-llm"
 
@@ -24,7 +30,7 @@ class FakeLLM:
 
     async def complete(self, task: str, messages: Sequence[Message]) -> Completion:
         if not messages:
-            raise ValueError("a conversation needs at least one message")
+            raise EmptyConversation(task)
         if task not in self._scripts:
             raise UnknownTask(task)
         self.calls.append((task, list(messages)))
@@ -37,4 +43,7 @@ class FakeLLM:
         self, task: str, messages: Sequence[Message], schema: type[T]
     ) -> T:
         completion = await self.complete(task, messages)
-        return schema.model_validate_json(completion.text)
+        try:
+            return schema.model_validate_json(completion.text)
+        except ValidationError as error:
+            raise ExtractionFailed(f"{task}: {error}") from error

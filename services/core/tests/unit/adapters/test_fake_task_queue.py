@@ -10,6 +10,10 @@ class TestFakeTaskQueue(TaskQueueContract):
     def queue(self) -> TaskQueue:
         return FakeTaskQueue()
 
+    async def fail_job(self, queue: TaskQueue, job_id: str) -> None:
+        assert isinstance(queue, FakeTaskQueue)
+        queue.set_status(job_id, "failed")
+
 
 async def test_fake_lists_jobs_in_enqueue_order() -> None:
     queue = FakeTaskQueue()

@@ -16,6 +16,14 @@ class UnknownTask(OmaError):
     """No model is configured for this task."""
 
 
+class EmptyConversation(OmaError):
+    """A call was made with no messages."""
+
+
+class ExtractionFailed(OmaError):
+    """The model's reply could not be parsed into the requested schema."""
+
+
 class Message(BaseModel):
     role: Literal["system", "user", "assistant"]
     content: str
@@ -36,12 +44,16 @@ class LLM(Protocol):
     async def complete(self, task: str, messages: Sequence[Message]) -> Completion:
         """Return the model's reply.
 
-        Raises `UnknownTask` for a task with no model, and `ValueError` if `messages` is empty.
+        Raises `UnknownTask` for a task with no model, and `EmptyConversation` if `messages`
+        is empty.
         """
         ...
 
     async def extract[T: BaseModel](
         self, task: str, messages: Sequence[Message], schema: type[T]
     ) -> T:
-        """Return the model's reply parsed into `schema`. Raises as `complete` does."""
+        """Return the model's reply parsed into `schema`.
+
+        Raises as `complete` does, and `ExtractionFailed` if the reply does not fit `schema`.
+        """
         ...
