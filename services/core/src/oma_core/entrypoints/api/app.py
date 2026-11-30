@@ -5,13 +5,23 @@ from typing import Literal
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-app = FastAPI(title="OMA core")
+from oma_core.entrypoints.container import Container, build_fake_container
 
 
 class Health(BaseModel):
     status: Literal["ok"] = "ok"
 
 
-@app.get("/health")
-def health() -> Health:
-    return Health()
+def create_app(container: Container) -> FastAPI:
+    app = FastAPI(title="OMA core")
+    app.state.container = container
+
+    @app.get("/health")
+    def health() -> Health:
+        return Health()
+
+    return app
+
+
+# No real adapters exist yet, so the served app runs on fakes too.
+app = create_app(build_fake_container())

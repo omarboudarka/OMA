@@ -15,6 +15,7 @@ dev = [
     "import-linter>=2.1",
     "mypy>=1.13",
     "pytest>=8.3",
+    "pytest-asyncio>=1.5.0",
     "ruff>=0.8",
 ]
 
@@ -42,10 +43,13 @@ packages = ["oma_core", "tests"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "--strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 markers = ["integration: needs local Postgres (make test-int)"]
 
 [tool.importlinter]
 root_package = "oma_core"
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Domain stays pure: no adapters, no entrypoints"
@@ -63,3 +67,9 @@ layers = [
     "oma_core.ports",
     "oma_core.domain",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Domain, ports and application import no web framework"
+type = "forbidden"
+source_modules = ["oma_core.domain", "oma_core.ports", "oma_core.application"]
+forbidden_modules = ["fastapi", "starlette", "uvicorn"]
