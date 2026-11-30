@@ -10,7 +10,12 @@ Start work on Linear issue $ARGUMENTS.
 1. **Read the issue.** Use the Linear MCP to get the issue (description, acceptance criteria, Agent notes, labels, project, `gitBranchName`, blocking relations) and its comments. If no issue ID was given, list my issues in the current cycle that are in Todo and ask which one.
 2. **Check it can start.** If an issue that blocks it isn't Done, stop and say which one.
 3. **Check the working tree.** Run `git status`. If there are uncommitted changes, stop and ask what to do with them.
-4. **Branch from a fresh main.** Run `git switch main`, then `git pull --ff-only`, then `git switch -c <gitBranchName>` with the issue's exact `gitBranchName`, so Linear links the branch.
+4. **Branch from the latest main on GitHub.** Run `git fetch origin main`. Then:
+   - If the current branch already is the issue's `gitBranchName` (the worktree was created on it), stay on it.
+   - Otherwise run `git switch --no-track -c <gitBranchName> origin/main` with the issue's exact `gitBranchName`, so Linear links the branch.
+   - If that branch already exists elsewhere, stop and ask before reusing it.
+
+   Never run `git switch main`. Sessions run in separate git worktrees, `main` is usually open in the main `OMA/` folder, and Git refuses to open one branch in two worktrees.
 5. **Set the issue to In Progress** in Linear.
 6. **Plan before touching code.** Read the code the issue touches, then show me a short plan:
    - the files to add or change

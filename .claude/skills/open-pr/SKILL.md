@@ -8,7 +8,7 @@ Open a pull request for the current branch.
 
 1. **Find the issue.** Read the issue ID from the branch name (`oma-<n>`). If there is none, ask me which issue this is for. Get the issue from Linear to see its acceptance criteria.
 2. **Run the checks.** Run `make check` if the Makefile has it. If it fails, fix it. If you can't, stop and tell me what fails. Never open a PR on failing checks.
-3. **Review the diff.** Read `git status` and `git diff main...HEAD`. Make sure nothing below is included:
+3. **Review the diff.** Run `git fetch origin main`, then read `git status` and `git diff origin/main...HEAD`. Compare with `origin/main`, never local `main`, which can be out of date in a worktree. Make sure nothing below is included:
    - an `.env` file other than `.env.example`
    - course material (lecture notes, exercise sheets, solutions)
    - large generated files or local caches
